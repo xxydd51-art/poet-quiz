@@ -1,0 +1,218 @@
+/* ========== 皮肤三 · 外国 · 铜版木刻 ========== */
+
+.skin-foreign {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(198,164,106,.13), transparent 62%),
+    radial-gradient(ellipse 70% 45% at 12% 92%, rgba(198,164,106,.06), transparent 60%),
+    linear-gradient(168deg, #241d16, #191410 48%, #221a13);
+  color: #e6d9c2;
+}
+
+/* 铜版细纹 */
+.skin-foreign::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(198,164,106,.022) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(-45deg, rgba(198,164,106,.014) 0 1px, transparent 1px 7px);
+}
+
+.skin-foreign > * { position: relative; z-index: 1; }
+
+/* 封面 */
+.skin-foreign .intro-title {
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  color: #f0e4cd;
+  letter-spacing: 3px;
+  font-weight: 400;
+}
+.skin-foreign .intro-title em {
+  color: #c6a46a;
+  font-style: italic;
+}
+.skin-foreign .intro-orn {
+  color: #c6a46a;
+  font-family: Georgia, serif;
+  letter-spacing: 14px;
+  opacity: .7;
+}
+.skin-foreign .intro-sub {
+  font-family: Georgia, serif;
+  color: #a08a63;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-size: 11.5px;
+}
+.skin-foreign .intro-desc { color: #7d6c4f; }
+
+/* 按钮：烫金细框 */
+.skin-foreign .btn-main {
+  background: transparent;
+  color: #e8d9bc;
+  border: 1px solid rgba(198,164,106,.62);
+  border-radius: 0;
+  font-family: Georgia, serif;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  font-size: 13px;
+  position: relative;
+}
+.skin-foreign .btn-main:hover {
+  background: rgba(198,164,106,.13);
+  border-color: #c6a46a;
+  box-shadow: 0 0 26px rgba(198,164,106,.18);
+}
+
+.skin-foreign .btn-ghost,
+.skin-foreign .btn-back {
+  color: #a08a63;
+  border: 1px solid rgba(198,164,106,.28);
+  border-radius: 0;
+  font-family: Georgia, serif;
+  letter-spacing: 2px;
+}
+
+/* 答题 */
+.skin-foreign .q-text {
+  font-family: Georgia, "Songti SC", serif;
+  color: #f0e4cd;
+  font-weight: 400;
+  letter-spacing: .5px;
+}
+
+.skin-foreign .q-opt {
+  background: rgba(255,255,255,.026);
+  border: 1px solid rgba(198,164,106,.22);
+  border-radius: 0;
+  color: #ddcfb6;
+  font-family: Georgia, "Songti SC", serif;
+}
+.skin-foreign .q-opt:hover {
+  background: rgba(198,164,106,.09);
+  border-color: rgba(198,164,106,.6);
+}
+.skin-foreign .q-opt.picked {
+  background: rgba(198,164,106,.16);
+  border-color: #c6a46a;
+}
+
+.skin-foreign .prog-track i { background: #c6a46a; }
+
+/* 结果 */
+.skin-foreign .res-name {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #f0e4cd;
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+.skin-foreign .res-label {
+  color: #a08a63;
+  font-family: Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: 6px;
+  font-size: 10.5px;
+}
+.skin-foreign .res-era {
+  font-family: Georgia, serif;
+  color: #a08a63;
+  letter-spacing: 2px;
+}
+
+/* 画像：版画感 */
+.skin-foreign .res-portrait {
+  border: 1px solid rgba(198,164,106,.42);
+  box-shadow:
+    0 0 0 5px rgba(36,29,22,.9),
+    0 0 0 6px rgba(198,164,106,.28),
+    0 16px 46px rgba(0,0,0,.6);
+}
+.skin-foreign .res-portrait img {
+  filter: grayscale(1) sepia(.4) contrast(1.3) brightness(.88);
+}
+.skin-foreign .portrait-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 100% 85% at 50% 45%, transparent 38%, rgba(25,20,16,.88) 100%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px);
+}
+
+/* 诗句 */
+.skin-foreign .res-verse {
+  border-top: 1px solid rgba(198,164,106,.24);
+  border-bottom: 1px solid rgba(198,164,106,.24);
+  background: rgba(198,164,106,.045);
+}
+.skin-foreign .res-verse p {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #e8dcc4;
+  font-style: italic;
+  letter-spacing: .4px;
+  line-height: 2;
+}
+.skin-foreign .res-verse .verse-trans {
+  font-style: normal;
+  font-family: "Songti SC", "SimSun", serif;
+  letter-spacing: 1px;
+}
+.skin-foreign .res-verse cite { color: #a08a63; font-family: Georgia, serif; text-transform: none; font-size: 12px; letter-spacing: 2px; }
+
+/* 块 */
+.skin-foreign .res-block,
+.skin-foreign .res-radar-block,
+.skin-foreign .pair-card {
+  background: rgba(255,255,255,.028);
+  border: 1px solid rgba(198,164,106,.2);
+  border-radius: 0;
+}
+
+.skin-foreign .res-block-accent {
+  background: linear-gradient(150deg, rgba(198,164,106,.1), rgba(198,164,106,.02));
+  border-color: rgba(198,164,106,.42);
+}
+
+.skin-foreign .blk-title {
+  color: #c6a46a;
+  font-family: Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  font-size: 10.5px;
+  opacity: .9;
+}
+
+.skin-foreign .res-tag {
+  color: #c6a46a;
+  background: transparent;
+  border: 1px solid rgba(198,164,106,.4);
+  border-radius: 0;
+  font-family: Georgia, serif;
+}
+
+.skin-foreign .pair-label {
+  color: #c6a46a;
+  font-family: Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 10px;
+  opacity: .85;
+}
+.skin-foreign .pair-name {
+  font-family: Georgia, serif;
+  color: #f0e4cd;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+/* 气泡 */
+.skin-foreign .dim-pop {
+  background: #241d16;
+  border: 1px solid rgba(198,164,106,.4);
+  border-radius: 0;
+  color: #ddcfb6;
+  box-shadow: 0 14px 40px rgba(0,0,0,.6);
+  font-family: Georgia, "Songti SC", serif;
+}

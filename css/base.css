@@ -1,0 +1,789 @@
+/* 诗人测验站 · 基础层
+ * 只管骨架和布局，颜色/字体/纹理全部交给三层皮肤覆盖
+ */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  transition: background .7s ease;
+}
+
+#skin {
+  width: 100%;
+  max-width: 680px;
+  min-height: 100vh;
+  padding: 40px 26px 70px;
+  position: relative;
+  transition: background .7s ease, color .5s ease;
+}
+
+.screen { display: none; }
+.screen.active { display: block; animation: fadeIn .55s cubic-bezier(.2,.7,.3,1); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 封面 ---------- */
+.intro-wrap { text-align: center; padding-top: 9vh; }
+
+.intro-orn {
+  font-size: 26px;
+  margin-bottom: 30px;
+  opacity: .55;
+  letter-spacing: 8px;
+}
+
+.intro-title {
+  font-size: clamp(34px, 8.5vw, 48px);
+  line-height: 1.38;
+  font-weight: 700;
+  letter-spacing: 4px;
+  margin-bottom: 26px;
+}
+
+.intro-title em {
+  font-style: normal;
+  position: relative;
+}
+
+.intro-sub {
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  opacity: .62;
+  margin-bottom: 10px;
+}
+
+.intro-desc {
+  font-size: 13px;
+  letter-spacing: 1px;
+  opacity: .42;
+  margin-bottom: 48px;
+}
+
+.intro-hint {
+  margin-top: 22px;
+  font-size: 12px;
+  opacity: .38;
+  letter-spacing: 1px;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  letter-spacing: 3px;
+  padding: 15px 46px;
+  transition: transform .2s, box-shadow .2s, background .3s, color .3s, opacity .2s;
+  background: transparent;
+}
+
+.btn:active { transform: scale(.97); }
+
+.btn-main { }
+
+.btn-ghost {
+  font-size: 13px;
+  letter-spacing: 2px;
+  padding: 12px 26px;
+  opacity: .6;
+}
+
+.btn-ghost:hover { opacity: 1; }
+
+.btn-back {
+  font-size: 13px;
+  letter-spacing: 2px;
+  padding: 9px 20px;
+  opacity: .5;
+}
+
+.btn-back:hover { opacity: .9; }
+
+/* ---------- 答题 ---------- */
+.quiz-wrap { padding-top: 5vh; }
+
+.quiz-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.prog-track {
+  flex: 1;
+  height: 2px;
+  background: currentColor;
+  opacity: .14;
+  position: relative;
+}
+
+.prog-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: currentColor;
+  opacity: 1;
+  transition: width .45s cubic-bezier(.3,.8,.3,1);
+  display: block;
+}
+
+.prog-num {
+  font-size: 12px;
+  letter-spacing: 1px;
+  opacity: .45;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prog-num b {
+  font-size: 16px;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.q-text {
+  font-size: clamp(20px, 4.6vw, 25px);
+  line-height: 1.62;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 34px;
+}
+
+.q-opts { display: flex; flex-direction: column; gap: 11px; }
+
+.q-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: .5px;
+  padding: 17px 22px;
+  transition: all .22s cubic-bezier(.2,.7,.3,1);
+  position: relative;
+}
+
+.q-opt:hover { transform: translateX(4px); }
+
+.quiz-foot { margin-top: 32px; }
+
+/* ---------- 结果 ---------- */
+.result-wrap { padding-top: 3vh; }
+
+.res-top { text-align: center; margin-bottom: 26px; }
+
+.res-label {
+  font-size: 12px;
+  letter-spacing: 5px;
+  opacity: .48;
+  margin-bottom: 14px;
+}
+
+.res-name {
+  font-size: clamp(42px, 12vw, 62px);
+  font-weight: 700;
+  letter-spacing: 8px;
+  line-height: 1.18;
+  margin-bottom: 10px;
+}
+
+.res-era {
+  font-size: 12.5px;
+  letter-spacing: 3px;
+  opacity: .5;
+}
+
+.res-en {
+  font-size: 11.5px;
+  letter-spacing: 2.5px;
+  opacity: .3;
+  margin-top: 6px;
+  font-style: italic;
+}
+
+.res-span {
+  font-size: 11.5px;
+  letter-spacing: 1.5px;
+  opacity: .4;
+  margin-top: 14px;
+}
+
+/* 画像区 */
+.res-portrait {
+  position: relative;
+  width: 76%;
+  max-width: 340px;
+  margin: 0 auto 28px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.res-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter .5s;
+}
+
+/* 真人画像（古画）：裁切聚焦脸部，加装裱边框 */
+.res-portrait.is-photo {
+  width: 62%;
+  max-width: 280px;
+}
+
+.res-portrait.is-photo img {
+  object-position: center 18%;
+}
+
+.portrait-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+
+.res-portrait.is-photo .portrait-frame { display: block; }
+
+/* 排版卡（非真人像）：它本身就是完整设计，铺满整宽、不加框，
+   并且用渐变遮罩让上下边缘融进页面背景，消除"画中画"感 */
+.res-portrait.is-card {
+  width: 100%;
+  max-width: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.res-portrait.is-card img {
+  object-fit: contain;
+  -webkit-mask-image: linear-gradient(180deg,
+      transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(180deg,
+      transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+/* 本命诗 */
+.res-verse {
+  text-align: center;
+  padding: 30px 12px;
+  margin-bottom: 22px;
+  position: relative;
+}
+
+.res-verse p {
+  font-size: clamp(16px, 4vw, 19px);
+  line-height: 2.1;
+  letter-spacing: 2px;
+  font-weight: 500;
+}
+
+.res-verse .verse-orig {
+  font-size: clamp(15px, 3.7vw, 18px);
+  line-height: 2;
+}
+
+.res-verse .verse-trans {
+  font-size: clamp(13px, 3.2vw, 15px);
+  line-height: 1.9;
+  opacity: .55;
+  margin-top: 8px;
+  font-weight: 400;
+}
+
+.res-verse cite {
+  display: block;
+  margin-top: 16px;
+  font-size: 11.5px;
+  letter-spacing: 2px;
+  opacity: .42;
+  font-style: normal;
+}
+
+/* 内容块 */
+.res-block {
+  padding: 24px 22px;
+  margin-bottom: 16px;
+}
+
+.blk-title {
+  font-size: 11.5px;
+  letter-spacing: 4px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  opacity: .62;
+}
+
+/* 外国层：英文标题在上、中文小字在下 */
+.blk-title-cn {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 4px;
+  margin-top: 6px;
+  opacity: .82;
+}
+
+.blk-text {
+  font-size: 15px;
+  line-height: 1.95;
+  letter-spacing: .6px;
+}
+
+/* 外国层正文：原文在上、中文在下，字号一样。
+   原文可能是英/法/德/西/俄/孟加拉，西里尔和孟加拉字面高度偏小，
+   用字号补偿让它们跟中文看起来一样大 */
+.blk-text .voice-orig {
+  display: block;
+  font-size: 15px;
+  line-height: 1.95;
+  letter-spacing: .2px;
+  margin-bottom: 14px;
+  font-style: italic;
+  opacity: .82;
+}
+
+/* 西里尔字母（俄语）：字面小，抬一点字号 */
+.blk-text .voice-orig:lang(ru),
+.blk-text .voice-orig.is-ru {
+  font-size: 16px;
+  font-style: normal;
+}
+
+/* 孟加拉文：字面更小、行高要更大 */
+.blk-text .voice-orig.is-bn {
+  font-size: 17px;
+  line-height: 2.15;
+  font-style: normal;
+}
+
+.blk-text .voice-zh {
+  display: block;
+  font-size: 15px;
+  line-height: 1.95;
+  letter-spacing: .6px;
+}
+
+.res-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.res-tag {
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 5px 13px;
+}
+
+/* 雷达 */
+.res-radar-block {
+  padding: 24px 18px 20px;
+  margin-bottom: 16px;
+}
+
+.radar-flex {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.radar-box { flex: 0 0 38%; max-width: 180px; }
+.radar-box svg { width: 100%; height: auto; display: block; }
+
+.dim-intro {
+  font-size: 11.5px;
+  line-height: 1.75;
+  opacity: .5;
+  margin-bottom: 18px;
+  letter-spacing: .4px;
+}
+
+.dim-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+.dim-row {
+  cursor: pointer;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s, opacity .2s;
+}
+.dim-row:hover { opacity: .88; }
+
+.dim-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.dim-row .dn {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.dim-row .dv {
+  font-size: 11px;
+  opacity: .45;
+  font-variant-numeric: tabular-nums;
+}
+
+.dim-row .dt {
+  display: block;
+  height: 3px;
+  background: currentColor;
+  opacity: .16;
+  position: relative;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.dim-row .dt i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: currentColor;
+  opacity: 1;
+  display: block;
+  transition: width .75s cubic-bezier(.25,.8,.3,1);
+}
+
+.dim-row .db {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.5;
+  opacity: .42;
+  letter-spacing: .2px;
+}
+
+/* 四组对立图例 */
+.dim-legend {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid currentColor;
+  border-color: rgba(128,128,128,.18);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.legend-row {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.legend-label {
+  flex: 0 0 auto;
+  opacity: .5;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+
+.legend-text {
+  flex: 1;
+  opacity: .38;
+}
+
+/* 并排两块 */
+.res-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.pair-card {
+  padding: 22px 16px;
+  text-align: center;
+  position: relative;
+}
+
+/* 可点击跳转的配对卡 */
+.pair-jump { transition: opacity .2s, transform .2s; }
+.pair-jump:hover { opacity: .82; transform: translateY(-2px); }
+
+.pair-jump::after {
+  content: '点看 TA →';
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1px;
+  opacity: .32;
+  margin-top: 10px;
+}
+
+/* 跳转返回条 */
+.visit-bar {
+  display: none;
+  text-align: center;
+  font-size: 12.5px;
+  letter-spacing: 1px;
+  padding: 13px;
+  margin-bottom: 22px;
+  cursor: pointer;
+  border: 1px dashed currentColor;
+  border-radius: 2px;
+  opacity: .62;
+  transition: opacity .2s;
+}
+
+.visit-bar:hover { opacity: 1; }
+
+.pair-label {
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  opacity: .5;
+  margin-bottom: 12px;
+  min-height: 14px;
+  line-height: 1.6;
+}
+
+.pair-label small {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  opacity: .7;
+  margin-top: 4px;
+}
+
+.pair-name {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  margin-bottom: 6px;
+}
+
+.pair-en {
+  font-size: 10.5px;
+  letter-spacing: 1.5px;
+  opacity: .32;
+  font-style: italic;
+  min-height: 13px;
+}
+
+.pair-era {
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  opacity: .42;
+  margin-top: 8px;
+  min-height: 13px;
+}
+
+/* 操作 */
+.res-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.res-foot {
+  text-align: center;
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  opacity: .26;
+  margin-top: 32px;
+  line-height: 1.8;
+}
+
+/* ---------- 全部诗人图鉴（第四屏，跟其它屏一样用 show() 切换） ---------- */
+#scr-gallery { padding: 0; }
+
+.gallery-inner {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 30px 20px 60px;
+  /* 背景用跟结果页相同的渐变，切屏时不跳色 */
+  background:
+    radial-gradient(circle at 20% 12%, rgba(255,252,242,.96), transparent 58%),
+    radial-gradient(circle at 82% 86%, rgba(242,232,210,.9), transparent 62%),
+    linear-gradient(168deg, #f4ebd6, #eae0c8 44%, #dfd2b4);
+  color: #382d20;
+}
+.skin-modern .gallery-inner {
+  background:
+    repeating-linear-gradient(0deg, rgba(90,120,160,.1) 0 1px, transparent 1px 27px),
+    linear-gradient(172deg, #f8f5ed, #efeade 46%, #e6e0d1);
+  color: #1f2c3d;
+}
+.skin-foreign .gallery-inner {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(198,164,106,.13), transparent 62%),
+    linear-gradient(168deg, #241d16, #191410 48%, #221a13);
+  color: #e6d9c2;
+}
+.skin-foreign .gallery-item { background: rgba(198,164,106,.05); border-color: rgba(198,164,106,.26); }
+.skin-foreign .gallery-group-head { border-color: rgba(198,164,106,.3); }
+.skin-modern .gallery-item { background: rgba(47,74,109,.04); border-color: rgba(47,74,109,.2); }
+.skin-modern .gallery-group-head { border-color: rgba(47,74,109,.24); }
+
+.gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.gallery-head h3 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 4px;
+}
+.gallery-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: .5;
+  padding: 0 8px;
+}
+.gallery-close:hover { opacity: 1; }
+
+.gallery-note {
+  font-size: 12px;
+  letter-spacing: 1px;
+  opacity: .45;
+  margin-bottom: 24px;
+}
+
+/* 分组 */
+.gallery-group { margin-bottom: 30px; }
+.gallery-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid currentColor;
+  border-color: rgba(128, 100, 60, .28);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 4px;
+}
+.gallery-group-head small {
+  font-size: 10px;
+  letter-spacing: 1px;
+  opacity: .42;
+  font-weight: 400;
+}
+
+.gallery-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* 文字卡：大字名字 + 本命诗句 + 朝代 */
+.gallery-item {
+  cursor: pointer;
+  border: 1px solid currentColor;
+  border-color: rgba(128, 100, 60, .22);
+  border-radius: 2px;
+  padding: 16px 14px 14px;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform .18s, box-shadow .18s, opacity .18s;
+  background: rgba(255, 255, 255, .12);
+}
+.gallery-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .14);
+  opacity: .92;
+}
+
+.gallery-item .gi-name {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  line-height: 1.3;
+}
+.gallery-item .gi-verse {
+  font-size: 11.5px;
+  line-height: 1.6;
+  opacity: .52;
+  margin: 10px 0 8px;
+  flex: 1;
+}
+.gallery-item .gi-era {
+  font-size: 10px;
+  letter-spacing: 1px;
+  opacity: .38;
+  align-self: flex-end;
+}
+
+@media (max-width: 520px) {
+  .gallery-item { padding: 14px 12px 12px; min-height: 100px; }
+  .gallery-item .gi-name { font-size: 18px; letter-spacing: 2px; }
+  .gallery-item .gi-verse { font-size: 10.5px; }
+  .gallery-inner { padding: 24px 14px 50px; }
+  .gallery-group-grid { gap: 8px; }
+}
+.dim-pop {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translate(-50%, 14px);
+  max-width: 460px;
+  width: calc(100% - 48px);
+  padding: 18px 20px;
+  font-size: 13px;
+  line-height: 1.8;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .28s, transform .28s;
+  z-index: 90;
+}
+.dim-pop.show { opacity: 1; transform: translate(-50%, 0); }
+.dim-pop b { display: block; margin-bottom: 8px; letter-spacing: 2px; font-size: 12px; opacity: .6; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 520px) {
+  #skin { padding: 26px 18px 56px; }
+  .intro-wrap { padding-top: 5vh; }
+  /* 窄屏也保持并排，只是把雷达缩到 34%，别让页面拉太长 */
+  .radar-flex { gap: 12px; }
+  .radar-box { flex: 0 0 34%; max-width: 140px; }
+  .dim-row .dn { font-size: 12px; }
+  .dim-row .db { font-size: 10px; }
+  .dim-list { gap: 11px; }
+  .legend-row { flex-direction: column; gap: 2px; }
+  .legend-label { opacity: .42; }
+  .res-pair { gap: 9px; }
+  .pair-name { font-size: 17px; letter-spacing: 2px; }
+  .btn { padding: 14px 34px; }
+  .res-actions .btn { padding: 13px 24px; font-size: 14px; }
+}
+
+@media (min-width: 900px) {
+  body { align-items: flex-start; }
+  .intro-wrap { padding-top: 12vh; }
+  .quiz-wrap { padding-top: 9vh; }
+}

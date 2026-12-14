@@ -1,0 +1,161 @@
+/* ========== 皮肤一 · 古国风 · 宣纸绢本 ========== */
+
+.skin-classical {
+  background:
+    radial-gradient(circle at 20% 12%, rgba(255,252,242,.96), transparent 58%),
+    radial-gradient(circle at 82% 86%, rgba(242,232,210,.9), transparent 62%),
+    linear-gradient(168deg, #f4ebd6, #eae0c8 44%, #dfd2b4);
+  color: #382d20;
+}
+
+/* 纸纹 */
+.skin-classical::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120,95,60,.026) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(120,95,60,.018) 0 1px, transparent 1px 4px);
+}
+
+.skin-classical > * { position: relative; z-index: 1; }
+
+/* 封面 */
+.skin-classical .intro-title {
+  font-family: "Songti SC", "SimSun", "STSong", "Noto Serif SC", serif;
+  color: #2b2117;
+}
+.skin-classical .intro-title em {
+  color: #8c3a2e;
+  text-shadow: 0 1px 0 rgba(255,255,255,.5);
+}
+.skin-classical .intro-orn { color: #a8322a; }
+
+/* 按钮：朱砂 */
+.skin-classical .btn-main {
+  background: linear-gradient(160deg, #a8382c, #8c2a20);
+  color: #f7efdc;
+  border-radius: 2px;
+  box-shadow: 0 6px 20px rgba(140,42,32,.26);
+  font-family: "Songti SC", "SimSun", serif;
+  letter-spacing: 6px;
+}
+.skin-classical .btn-main:hover {
+  box-shadow: 0 9px 28px rgba(140,42,32,.36);
+  transform: translateY(-1px);
+}
+
+.skin-classical .btn-ghost,
+.skin-classical .btn-back {
+  color: #6b5840;
+  border: 1px solid rgba(120,95,60,.28);
+  border-radius: 2px;
+  font-family: "Songti SC", "SimSun", serif;
+}
+
+/* 答题 */
+.skin-classical .q-text {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+  color: #2b2117;
+}
+
+.skin-classical .q-opt {
+  background: rgba(255,253,246,.55);
+  border: 1px solid rgba(120,95,60,.2);
+  border-radius: 2px;
+  color: #382d20;
+  font-family: "Songti SC", "SimSun", serif;
+}
+.skin-classical .q-opt:hover {
+  background: rgba(255,253,246,.92);
+  border-color: rgba(140,42,32,.45);
+  box-shadow: 0 3px 14px rgba(120,95,60,.1);
+}
+.skin-classical .q-opt.picked {
+  background: rgba(168,56,44,.09);
+  border-color: #a8382c;
+}
+
+.skin-classical .prog-track i { background: #a8382c; }
+
+/* 结果：名字用篆意宋体 */
+.skin-classical .res-name {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+  color: #2b2117;
+  text-shadow: 0 2px 0 rgba(255,255,255,.55);
+}
+
+.skin-classical .res-label { color: #8c3a2e; }
+
+/* 画像框：绢本装裱 */
+.skin-classical .res-portrait {
+  border: 1px solid rgba(120,95,60,.32);
+  box-shadow:
+    0 0 0 7px rgba(244,235,214,.9),
+    0 0 0 8px rgba(120,95,60,.2),
+    0 14px 40px rgba(90,70,40,.18);
+}
+.skin-classical .res-portrait img {
+  filter: sepia(.16) contrast(1.03) saturate(.94);
+}
+.skin-classical .portrait-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 115% 88% at 50% 42%, transparent 52%, rgba(240,230,208,.6) 100%);
+}
+
+/* 诗句：竖排 */
+.skin-classical .res-verse {
+  border-top: 1px solid rgba(120,95,60,.2);
+  border-bottom: 1px solid rgba(120,95,60,.2);
+  background: rgba(255,253,246,.35);
+}
+.skin-classical .res-verse p {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+  color: #33291d;
+}
+.skin-classical .res-verse cite { color: #8c3a2e; opacity: .7; }
+
+/* 内容块 */
+.skin-classical .res-block,
+.skin-classical .res-radar-block,
+.skin-classical .pair-card {
+  background: rgba(255,253,246,.5);
+  border: 1px solid rgba(120,95,60,.17);
+  border-radius: 2px;
+}
+
+.skin-classical .res-block-accent {
+  background: linear-gradient(150deg, rgba(168,56,44,.07), rgba(168,56,44,.015));
+  border-color: rgba(168,56,44,.26);
+}
+
+.skin-classical .blk-title { color: #8c3a2e; opacity: .85; }
+
+.skin-classical .res-tag {
+  color: #8c3a2e;
+  background: rgba(168,56,44,.075);
+  border: 1px solid rgba(168,56,44,.2);
+  border-radius: 2px;
+  font-family: "Songti SC", "SimSun", serif;
+}
+
+.skin-classical .pair-label { color: #8c3a2e; opacity: .68; }
+.skin-classical .pair-name {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+  color: #2b2117;
+}
+
+/* 维度气泡 */
+.skin-classical .dim-pop {
+  background: #f7efdc;
+  border: 1px solid rgba(120,95,60,.26);
+  border-radius: 2px;
+  color: #382d20;
+  box-shadow: 0 12px 34px rgba(90,70,40,.2);
+  font-family: "Songti SC", "SimSun", serif;
+}

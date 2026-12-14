@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测测你像哪个诗人</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/classical.css">
+<link rel="stylesheet" href="css/modern.css">
+<link rel="stylesheet" href="css/foreign.css">
+</head>
+<body>
+
+<!-- 皮肤容器：根据结果切换 classical / modern / foreign -->
+<div id="skin" class="skin-classical">
+
+  <!-- ============ 封面 ============ -->
+  <section class="screen active" id="scr-intro">
+    <div class="intro-wrap">
+      <div class="intro-orn">❖</div>
+      <h1 class="intro-title">测测你像<br><em>哪个诗人</em></h1>
+      <p class="intro-sub">十六道题 · 八个维度 · 三十位诗人</p>
+      <p class="intro-desc">从屈原到里尔克，跨越两千三百年</p>
+      <button class="btn btn-main" id="btnStart">开始</button>
+      <p class="intro-hint">凭第一反应选，别想太久</p>
+    </div>
+  </section>
+
+  <!-- ============ 答题 ============ -->
+  <section class="screen" id="scr-quiz">
+    <div class="quiz-wrap">
+      <div class="quiz-head">
+        <div class="prog-track"><i id="progFill"></i></div>
+        <span class="prog-num"><b id="curNo">1</b><span>/16</span></span>
+      </div>
+      <h2 class="q-text" id="qText"></h2>
+      <div class="q-opts" id="qOpts"></div>
+      <div class="quiz-foot">
+        <button class="btn btn-back" id="btnBack">上一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 结果 ============ -->
+  <section class="screen" id="scr-result">
+    <div class="result-wrap">
+
+      <div class="res-top">
+        <p class="res-label" id="resLabel">你像</p>
+        <h2 class="res-name" id="resName"></h2>
+        <p class="res-era" id="resEra"></p>
+        <p class="res-en" id="resEn"></p>
+        <p class="res-span" id="resSpan"></p>
+      </div>
+
+      <div class="res-portrait">
+        <img id="resImg" alt="">
+        <div class="portrait-frame"></div>
+      </div>
+
+      <blockquote class="res-verse">
+        <p id="resVerse"></p>
+        <cite id="resVerseSrc"></cite>
+      </blockquote>
+
+      <div class="res-block">
+        <h3 class="blk-title" id="blkSeeTitle">TA 眼里的你</h3>
+        <p class="blk-text" id="resPersona"></p>
+        <div class="res-tags" id="resTags"></div>
+      </div>
+
+      <div class="res-block res-block-accent">
+        <h3 class="blk-title" id="blkSayTitle">TA 若见了你，会说</h3>
+        <p class="blk-text" id="resAdvice"></p>
+      </div>
+
+      <div class="res-radar-block">
+        <h3 class="blk-title">八维</h3>
+        <p class="dim-intro">四个方向各两端，你偏向哪边就往外拉。点任意一维看它出自哪本书。</p>
+        <div class="radar-flex">
+          <div class="radar-box"><svg id="radar" viewBox="0 0 240 240"></svg></div>
+          <div class="dim-list" id="dimList"></div>
+        </div>
+        <div class="dim-legend" id="dimLegend"></div>
+      </div>
+
+      <div class="res-pair">
+        <div class="pair-card" id="cardKindred">
+          <p class="pair-label" id="kindredLabel"></p>
+          <p class="pair-name" id="kindredName"></p>
+          <p class="pair-en" id="kindredEn"></p>
+          <p class="pair-era" id="kindredEra"></p>
+        </div>
+        <div class="pair-card" id="cardOther">
+          <p class="pair-label" id="otherLabel"></p>
+          <p class="pair-name" id="otherName"></p>
+          <p class="pair-en" id="otherEn"></p>
+          <p class="pair-era" id="otherEra"></p>
+        </div>
+      </div>
+
+      <div class="res-actions">
+        <button class="btn btn-main" id="btnSave">保存结果卡</button>
+        <button class="btn btn-ghost" id="btnGallery">全部诗人</button>
+        <button class="btn btn-ghost" id="btnAgain">再测一次</button>
+      </div>
+
+      <p class="res-foot">图片来自公有领域 · 译文采用通行版本</p>
+    </div>
+  </section>
+
+  <!-- 全部诗人图鉴：作为第四屏，跟封面/答题/结果平级 -->
+  <section class="screen" id="scr-gallery">
+    <div class="gallery-inner">
+      <div class="gallery-head">
+        <h3>三十位诗人</h3>
+        <button class="gallery-close" id="btnGalleryClose">×</button>
+      </div>
+      <p class="gallery-note">点一位看看 TA 是谁</p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- 结果卡画布（隐藏，保存时才用） -->
+<canvas id="cardCanvas" width="750" height="1000" style="display:none"></canvas>
+
+<script src="js/poets.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/answers.js"></script>
+<script src="js/voices.js"></script>
+<script src="js/portraits.js"></script>
+<script src="js/card.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

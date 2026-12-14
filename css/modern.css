@@ -1,0 +1,212 @@
+/* ========== 皮肤二 · 现代国风 · 民国铅字 ========== */
+
+.skin-modern {
+  background:
+    linear-gradient(172deg, #f8f5ed, #efeade 46%, #e6e0d1);
+  color: #2c2c2e;
+}
+
+/* 稿纸横格线 */
+.skin-modern::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(90,120,160,.1) 0 1px, transparent 1px 27px);
+  opacity: .6;
+}
+
+/* 顶部蓝黄条纹 */
+.skin-modern::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  z-index: 2;
+  background: repeating-linear-gradient(90deg, #2f4a6d 0 16px, #c8b48a 16px 21px);
+}
+
+.skin-modern > * { position: relative; z-index: 1; }
+
+/* 封面 */
+.skin-modern .intro-title {
+  font-family: "Songti SC", "SimSun", "STSong", "Noto Serif SC", serif;
+  color: #1f2c3d;
+}
+.skin-modern .intro-title em {
+  color: #2f4a6d;
+  border-bottom: 3px solid #c8b48a;
+  padding-bottom: 2px;
+}
+.skin-modern .intro-orn {
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  letter-spacing: 6px;
+  color: #8a8272;
+}
+.skin-modern .intro-sub {
+  font-family: "Courier New", monospace;
+  color: #2f4a6d;
+  opacity: .8;
+  letter-spacing: 1.5px;
+}
+
+/* 按钮：铅字方框 */
+.skin-modern .btn-main {
+  background: #2f4a6d;
+  color: #f8f5ed;
+  border-radius: 0;
+  font-family: "Courier New", monospace;
+  letter-spacing: 5px;
+  box-shadow: 4px 4px 0 rgba(200,180,138,.7);
+}
+.skin-modern .btn-main:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 rgba(200,180,138,.85);
+}
+
+.skin-modern .btn-ghost,
+.skin-modern .btn-back {
+  color: #2f4a6d;
+  border: 1px solid rgba(47,74,109,.4);
+  border-radius: 0;
+  font-family: "Courier New", monospace;
+}
+
+/* 答题 */
+.skin-modern .q-text {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+  color: #1f2c3d;
+}
+
+.skin-modern .q-opt {
+  background: rgba(255,255,255,.62);
+  border: 1px solid rgba(90,90,90,.16);
+  border-left: 3px solid rgba(47,74,109,.28);
+  border-radius: 0;
+  color: #2c2c2e;
+  font-family: "Songti SC", "SimSun", serif;
+}
+.skin-modern .q-opt:hover {
+  background: #fff;
+  border-left-color: #2f4a6d;
+  box-shadow: 3px 3px 0 rgba(200,180,138,.4);
+}
+.skin-modern .q-opt.picked {
+  background: rgba(47,74,109,.07);
+  border-left-color: #2f4a6d;
+  border-color: rgba(47,74,109,.3);
+}
+
+.skin-modern .prog-track i { background: #2f4a6d; }
+
+/* 结果 */
+.skin-modern .res-name {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+  color: #1f2c3d;
+  letter-spacing: 10px;
+}
+.skin-modern .res-label {
+  font-family: "Courier New", monospace;
+  color: #8a8272;
+  letter-spacing: 6px;
+}
+.skin-modern .res-era {
+  font-family: "Courier New", monospace;
+  color: #2f4a6d;
+  opacity: .65;
+  letter-spacing: 2px;
+}
+
+/* 画像：底片感 */
+.skin-modern .res-portrait {
+  border: 1px solid rgba(90,90,90,.24);
+  box-shadow:
+    0 0 0 6px rgba(248,245,237,.9),
+    0 0 0 7px rgba(90,90,90,.16),
+    0 12px 34px rgba(60,60,60,.16);
+}
+.skin-modern .res-portrait img {
+  filter: grayscale(.85) sepia(.18) contrast(1.1) brightness(.98);
+}
+.skin-modern .portrait-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.022) 0 1px, transparent 1px 2px),
+    radial-gradient(ellipse 110% 90% at 50% 45%, transparent 55%, rgba(230,224,209,.7) 100%);
+}
+
+/* 诗句 */
+.skin-modern .res-verse {
+  border-left: 3px solid #2f4a6d;
+  border-top: 1px solid rgba(90,90,90,.14);
+  border-bottom: 1px solid rgba(90,90,90,.14);
+  background: rgba(255,255,255,.45);
+  text-align: left;
+  padding-left: 24px;
+}
+.skin-modern .res-verse p {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+  color: #26313f;
+}
+.skin-modern .res-verse cite {
+  color: #2f4a6d;
+  font-family: "Courier New", monospace;
+  opacity: .6;
+}
+
+/* 块 */
+.skin-modern .res-block,
+.skin-modern .res-radar-block,
+.skin-modern .pair-card {
+  background: rgba(255,255,255,.56);
+  border: 1px solid rgba(90,90,90,.14);
+  border-radius: 0;
+}
+
+.skin-modern .res-block-accent {
+  background: linear-gradient(150deg, rgba(47,74,109,.065), rgba(47,74,109,.01));
+  border-color: rgba(47,74,109,.26);
+  border-left: 3px solid #2f4a6d;
+}
+
+.skin-modern .blk-title {
+  color: #2f4a6d;
+  font-family: "Courier New", monospace;
+  opacity: .85;
+}
+
+.skin-modern .res-tag {
+  color: #2f4a6d;
+  background: transparent;
+  border: 1px solid rgba(47,74,109,.38);
+  border-radius: 0;
+  font-family: "Courier New", monospace;
+}
+
+.skin-modern .pair-label {
+  color: #2f4a6d;
+  font-family: "Courier New", monospace;
+  opacity: .72;
+}
+.skin-modern .pair-name {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+  color: #1f2c3d;
+}
+
+/* 气泡 */
+.skin-modern .dim-pop {
+  background: #f8f5ed;
+  border: 1px solid rgba(90,90,90,.2);
+  border-left: 3px solid #2f4a6d;
+  border-radius: 0;
+  color: #2c2c2e;
+  box-shadow: 4px 4px 0 rgba(200,180,138,.5);
+  font-family: "Songti SC", "SimSun", serif;
+}
