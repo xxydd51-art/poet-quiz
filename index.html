@@ -6,6 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>测测你像哪个诗人</title>
 <meta name="description" content="测测你像哪个诗人 · 16 道题，8 个维度，30 位诗人">
+<meta property="og:title" content="测测你像哪个诗人">
+<meta property="og:description" content="十六道题 · 八个维度 · 三十位诗人，从屈原到里尔克，跨越两千三百年">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xxydd51-art.github.io/poet-quiz/">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/classical.css">
 <link rel="stylesheet" href="css/modern.css">
@@ -24,6 +28,9 @@
       <p class="intro-sub">十六道题 · 八个维度 · 三十位诗人</p>
       <p class="intro-desc">从屈原到里尔克，跨越两千三百年</p>
       <button class="btn btn-main" id="btnStart">开始</button>
+      <div class="intro-links">
+        <button class="btn btn-intro-link" id="btnIntroGallery">先逛逛全部诗人</button>
+      </div>
       <p class="intro-hint">凭第一反应选，别想太久</p>
     </div>
   </section>
@@ -32,13 +39,27 @@
   <section class="screen" id="scr-quiz">
     <div class="quiz-wrap">
       <div class="quiz-head">
-        <div class="prog-track"><i id="progFill"></i></div>
-        <span class="prog-num"><b id="curNo">1</b><span>/16</span></span>
+        <button class="btn-quiz-home" id="btnQuizHome" type="button" title="返回封面">← 封面</button>
+        <div class="prog-track" aria-hidden="true">
+          <i id="progFill"></i>
+          <b class="prog-dot" id="progDot"></b>
+        </div>
+        <span class="prog-num"><b id="curNo">1</b><span>/ 16</span></span>
       </div>
-      <h2 class="q-text" id="qText"></h2>
-      <div class="q-opts" id="qOpts"></div>
+
+      <article class="quiz-card" id="quizCard">
+        <div class="q-meta">
+          <span class="q-eyebrow" id="qEyebrow">第 一 题</span>
+          <span class="q-orn" aria-hidden="true">❖</span>
+        </div>
+        <h2 class="q-text" id="qText"></h2>
+        <div class="q-divider" aria-hidden="true"></div>
+        <div class="q-opts" id="qOpts"></div>
+      </article>
+
       <div class="quiz-foot">
-        <button class="btn btn-back" id="btnBack">上一题</button>
+        <button class="btn btn-back" id="btnBack" type="button">← 上一题</button>
+        <span class="quiz-key-hint">键入 1–4 亦可直选</span>
       </div>
     </div>
   </section>
@@ -56,12 +77,12 @@
       </div>
 
       <div class="res-portrait">
-        <img id="resImg" alt="">
+        <img id="resImg" alt="" style="display:none">
         <div class="portrait-frame"></div>
       </div>
 
       <blockquote class="res-verse">
-        <p id="resVerse"></p>
+        <div id="resVerse"></div>
         <cite id="resVerseSrc"></cite>
       </blockquote>
 
@@ -133,7 +154,6 @@
 <script src="js/engine.js"></script>
 <script src="js/answers.js"></script>
 <script src="js/voices.js"></script>
-<script src="js/portraits.js"></script>
 <script src="js/card.js"></script>
 <script src="js/app.js"></script>
 </body>

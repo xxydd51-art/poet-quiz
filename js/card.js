@@ -50,53 +50,71 @@
     ctx.closePath();
   }
 
-  // 文字换行
-  function wrapText(ctx, text, x, y, maxW, lineH) {
-    const chars = text.split('');
-    let line = '', yy = y;
-    for (let i = 0; i < chars.length; i++) {
-      const test = line + chars[i];
-      if (ctx.measureText(test).width > maxW && line) {
-        ctx.fillText(line, x, yy);
-        line = chars[i];
-        yy += lineH;
-      } else {
-        line = test;
-      }
-    }
-    if (line) ctx.fillText(line, x, yy);
-    return yy + lineH;
-  }
+  // 避头标点（不许出现在行首）与避尾标点（不许留在行尾）
+  const NO_LINE_START = /^[，。、；：？！》」』”’）】〉…—·,.!?;:)\]]/;
+  const NO_LINE_END = /[《「『“‘（【〈(\[]$/;
 
-  // 限行换行：最多 maxLines 行，超出用省略号
-  function wrapTextLimited(ctx, text, x, y, maxW, lineH, maxLines) {
-    const chars = text.split('');
+  // 计算带避头尾规则的换行结果
+  function breakLines(ctx, text, maxW) {
+    const clean = String(text || '').replace(/\r?\n/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    const chars = Array.from(clean);
     const lines = [];
     let line = '';
 
     for (let i = 0; i < chars.length; i++) {
-      const test = line + chars[i];
+      const ch = chars[i];
+      const test = line + ch;
       if (ctx.measureText(test).width > maxW && line) {
+        if (NO_LINE_START.test(ch)) {
+          // 标点禁止落到行首：把上一行最后一个字（连同它之前的避尾符号）一起推到下一行
+          let cut = line.length - 1;
+          while (cut > 0 && NO_LINE_END.test(line.slice(0, cut))) cut--;
+          if (cut > 0) {
+            const head = line.slice(0, cut);
+            const carry = line.slice(cut);
+            lines.push(head);
+            line = carry + ch;
+            continue;
+          }
+          // 实在退无可退时宁可稍微多带一个标点留在行尾
+          lines.push(line + ch);
+          line = '';
+          continue;
+        }
+        if (NO_LINE_END.test(line)) {
+          const carry = line.slice(-1);
+          lines.push(line.slice(0, -1));
+          line = carry + ch;
+          continue;
+        }
         lines.push(line);
-        line = chars[i];
-        if (lines.length === maxLines) break;
+        line = ch;
       } else {
         line = test;
       }
     }
-    if (lines.length < maxLines && line) lines.push(line);
+    if (line) lines.push(line);
+    return lines;
+  }
 
-    // 还有剩余且已达上限 → 最后一行加省略号
-    if (lines.length === maxLines) {
-      let last = lines[maxLines - 1];
-      // 判断原文是否已完全排完
-      const used = lines.join('').length;
-      if (used < chars.length) {
-        while (ctx.measureText(last + '…').width > maxW && last.length > 1) {
-          last = last.slice(0, -1);
-        }
-        lines[maxLines - 1] = last + '…';
+  // 文字换行（保留英文单词完整性可选，此处统一走避头尾）
+  function wrapText(ctx, text, x, y, maxW, lineH) {
+    const lines = breakLines(ctx, text, maxW);
+    lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineH));
+    return y + lines.length * lineH;
+  }
+
+  // 限行换行：最多 maxLines 行，超出用省略号，并避免标点单独落行首
+  function wrapTextLimited(ctx, text, x, y, maxW, lineH, maxLines) {
+    const allLines = breakLines(ctx, text, maxW);
+    const lines = allLines.slice(0, maxLines);
+
+    if (allLines.length > maxLines && lines.length > 0) {
+      let last = lines[maxLines - 1].replace(/[，、；：,\s]+$/, '');
+      while (ctx.measureText(last + '…').width > maxW && last.length > 1) {
+        last = last.slice(0, -1);
       }
+      lines[maxLines - 1] = last + '…';
     }
 
     lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineH));
@@ -231,9 +249,11 @@
     if (p.birth) {
       const now = new Date().getFullYear();
       const diff = now - (p.birth + 35);
-      const span = diff >= 1000
-        ? `隔着约 ${Math.round(diff / 100) * 100} 年`
-        : `隔着 ${diff} 年`;
+      const span = diff <= 0
+        ? '活在同一个时代'
+        : (diff >= 1000
+          ? `隔着约 ${Math.round(diff / 100) * 100} 年`
+          : `隔着 ${diff} 年`);
       ctx.fillStyle = t.sub;
       ctx.globalAlpha = 0.46;
       ctx.font = '15px ' + t.bodyFont;
@@ -241,16 +261,19 @@
       ctx.globalAlpha = 1;
     }
 
-    // 诗句
+    // 诗句（长句自动换行，避免贴边或溢出）
     ctx.fillStyle = t.ink;
-    ctx.font = '24px ' + t.bodyFont;
-    const verseLines = p.verseCn
-      ? [p.verse, p.verseCn]
-      : [p.verse];
-    let vy = 322;
-    verseLines.forEach(line => {
-      ctx.fillText(line, W / 2, vy);
-      vy += 35;
+    ctx.font = '23px ' + t.bodyFont;
+    const verseMaxW = W - 136;
+    const rawVerseLines = p.verseCn ? [p.verse, p.verseCn] : [p.verse];
+    let vy = 318;
+    rawVerseLines.forEach((line, idx) => {
+      if (idx === 1) ctx.font = '21px ' + t.bodyFont;
+      const wrapped = breakLines(ctx, line, verseMaxW).slice(0, 2);
+      wrapped.forEach(wl => {
+        ctx.fillText(wl, W / 2, vy);
+        vy += 32;
+      });
     });
 
     ctx.fillStyle = t.accent;
@@ -268,29 +291,34 @@
     const tagsY = cardY - 26;          // 特质标签基线
     const tagBoxH = 30;
 
-    // 雷达图：放在中段
-    const radarCY = 536;
-    const radarR = 82;
+    // 雷达图：放在中段（根据上方诗句高度略微避让）
+    const radarCY = Math.max(526, vy + 126);
+    const radarR = 78;
     drawRadar(ctx, W / 2, radarCY, radarR, result.percentiles, t);
 
-    // 人设文字：在雷达和特质之间
+    // 人设文字：与结果页保持一致（优先使用 voices.js 的 see），带避头尾换行
+    const V = (window.POET_VOICES || {})[p.id] || {};
+    const voiceText = V.see || p.persona;
     ctx.textAlign = 'left';
-    const personaTop = radarCY + radarR + 48;
+    const personaTop = radarCY + radarR + 46;
+    const maxLines = Math.max(1, Math.min(3, Math.floor((tagsY - tagBoxH - (personaTop + 26)) / 27)));
     ctx.fillStyle = t.accent;
     ctx.font = '700 17px ' + t.bodyFont;
-    ctx.fillText('你是这样的人', 78, personaTop);
+    ctx.fillText('TA 眼里的你', 78, personaTop);
 
     ctx.fillStyle = t.ink;
-    ctx.font = '18px ' + t.bodyFont;
+    ctx.font = '17.5px ' + t.bodyFont;
     ctx.globalAlpha = 0.9;
-    wrapTextLimited(ctx, p.persona, 78, personaTop + 28, W - 156, 29, 2);
+    wrapTextLimited(ctx, voiceText, 78, personaTop + 28, W - 156, 27, maxLines);
     ctx.globalAlpha = 1;
 
-    // 特质标签
+    // 特质标签（超宽自动停止避免溢出）
     ctx.font = '15px ' + t.bodyFont;
     let tx = 78;
+    const maxTagX = W - 78;
     p.tags.forEach(tag => {
       const tw = ctx.measureText(tag).width + 20;
+      if (tx + tw > maxTagX) return;
       ctx.strokeStyle = t.accent;
       ctx.globalAlpha = 0.5;
       ctx.lineWidth = 1.4;

@@ -11,10 +11,101 @@
   const $ = id => document.getElementById(id);
   const state = {
     idx: 0,
+    order: [],       // 本轮题目顺序（存原始 QS 索引）
+    optOrder: [],    // 每道原始题对应的选项展示顺序（存原始 options 索引）
     answers: new Array(QS.length).fill(null),
     result: null,
-    visitStack: []   // 配对卡跳转历史，用于「返回」
+    visitStack: [],  // 跳转历史，供「返回」使用（{ answers, screen }）
+    galleryReturn: 'scr-result'
   };
+
+  let pickTimer = null;
+  let isTransitioning = false;
+  let portraitsLoading = false;
+  let portraitsReady = Boolean(window.PORTRAIT_DATA);
+
+  /* ---------- 按需加载画像数据（不阻塞首屏渲染） ---------- */
+  function loadPortraits(onReady) {
+    if (window.PORTRAIT_DATA) {
+      portraitsReady = true;
+      if (onReady) onReady();
+      return;
+    }
+    if (portraitsLoading) {
+      if (onReady) {
+        const el = document.querySelector('script[data-portraits]');
+        if (el) el.addEventListener('load', onReady, { once: true });
+      }
+      return;
+    }
+    portraitsLoading = true;
+    const s = document.createElement('script');
+    s.src = 'js/portraits.js';
+    s.async = true;
+    s.dataset.portraits = '1';
+    s.addEventListener('load', () => {
+      portraitsReady = true;
+      portraitsLoading = false;
+      if (onReady) onReady();
+      // 若用户已停在结果页，自动补上画像
+      if (state.result && $('scr-result').classList.contains('active')) {
+        applyPortrait(state.result.top.poet);
+      }
+    });
+    s.addEventListener('error', () => {
+      portraitsLoading = false;
+    });
+    document.head.appendChild(s);
+  }
+
+  /* ---------- 洗牌：题目维度交错 + 选项随机排序 ---------- */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function buildSessionOrder() {
+    // 按维度分组，轮询抽取两轮，避免同一维度两道题紧挨着出现
+    const groups = {};
+    QS.forEach((q, i) => {
+      const key = q.axis || 'other';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(i);
+    });
+    const keys = shuffle(Object.keys(groups));
+    keys.forEach(k => { groups[k] = shuffle(groups[k]); });
+
+    const order = [];
+    let added = true;
+    let round = 0;
+    while (added) {
+      added = false;
+      const roundKeys = round === 0 ? keys : shuffle(keys);
+      roundKeys.forEach(k => {
+        if (groups[k][round] !== undefined) {
+          order.push(groups[k][round]);
+          added = true;
+        }
+      });
+      round++;
+    }
+
+    state.order = order;
+    state.optOrder = QS.map(q => shuffle(q.options.map((_, i) => i)));
+  }
+
+  function ensureOrder() {
+    if (state.order.length !== QS.length) {
+      state.order = QS.map((_, i) => i);
+      state.optOrder = QS.map(q => q.options.map((_, i) => i));
+    }
+  }
 
   /* ---------- 切屏 ---------- */
   function show(id) {
@@ -25,46 +116,108 @@
 
   /* ---------- 换肤 ---------- */
   function applySkin(layer) {
+    const cls = 'skin-' + layer;
     const skin = $('skin');
     skin.classList.remove('skin-classical', 'skin-modern', 'skin-foreign');
-    skin.classList.add('skin-' + layer);
-    document.body.style.background = '';
+    skin.classList.add(cls);
+    // 同步到 body，防止宽屏两侧露出白边
+    document.body.classList.remove('skin-classical', 'skin-modern', 'skin-foreign');
+    document.body.classList.add(cls);
   }
 
   /* ---------- 答题 ---------- */
+  const OPT_MARKS = ['甲', '乙', '丙', '丁'];
+  const CN_NUMS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十',
+    '十一', '十二', '十三', '十四', '十五', '十六'];
+
+  function toCnTitle(num) {
+    const label = CN_NUMS[num] || String(num);
+    return `第 ${label} 题`;
+  }
+
   function renderQ() {
-    const q = QS[state.idx];
+    ensureOrder();
+    isTransitioning = false;
+    const qIdx = state.order[state.idx];
+    const q = QS[qIdx];
+    const optMap = state.optOrder[qIdx];
+    const pct = ((state.idx + 1) / QS.length * 100) + '%';
+
     $('curNo').textContent = state.idx + 1;
-    $('progFill').style.width = ((state.idx + 1) / QS.length * 100) + '%';
+    $('progFill').style.width = pct;
+    const dot = $('progDot');
+    if (dot) dot.style.left = pct;
+    const eyebrow = $('qEyebrow');
+    if (eyebrow) eyebrow.textContent = toCnTitle(state.idx + 1);
+
     $('qText').textContent = q.q;
     $('btnBack').style.visibility = state.idx === 0 ? 'hidden' : 'visible';
+    $('btnBack').disabled = state.idx === 0;
 
-    const picked = state.answers[state.idx];
+    const picked = state.answers[qIdx];
     const box = $('qOpts');
     box.innerHTML = '';
 
-    q.options.forEach((o, i) => {
+    optMap.forEach((origIdx, dispIdx) => {
+      const o = q.options[origIdx];
       const b = document.createElement('button');
-      b.className = 'q-opt' + (picked === i ? ' picked' : '');
-      b.textContent = o.t;
-      b.addEventListener('click', () => pick(i));
+      b.type = 'button';
+      b.className = 'q-opt' + (picked === origIdx ? ' picked' : '');
+
+      const mark = document.createElement('span');
+      mark.className = 'opt-mark';
+      mark.textContent = OPT_MARKS[dispIdx] || String(dispIdx + 1);
+
+      const text = document.createElement('span');
+      text.className = 'opt-text';
+      text.textContent = o.t;
+
+      const stamp = document.createElement('span');
+      stamp.className = 'opt-stamp';
+      stamp.setAttribute('aria-hidden', 'true');
+      stamp.textContent = '选';
+
+      b.appendChild(mark);
+      b.appendChild(text);
+      b.appendChild(stamp);
+      b.addEventListener('click', () => pick(dispIdx));
       box.appendChild(b);
     });
+
+    // 轻柔的纸笺切题入场动效
+    const card = $('quizCard');
+    if (card) {
+      card.classList.remove('q-enter');
+      void card.offsetWidth;
+      card.classList.add('q-enter');
+    }
   }
 
-  function pick(i) {
-    state.answers[state.idx] = i;
-    const all = $('qOpts').querySelectorAll('.q-opt');
-    all.forEach((el, k) => el.classList.toggle('picked', k === i));
+  function pick(dispIdx) {
+    if (isTransitioning) return;
+    ensureOrder();
+    const qIdx = state.order[state.idx];
+    const optMap = state.optOrder[qIdx];
+    if (dispIdx < 0 || dispIdx >= optMap.length) return;
 
-    setTimeout(() => {
+    const origIdx = optMap[dispIdx];
+    state.answers[qIdx] = origIdx;
+    isTransitioning = true;
+
+    const all = $('qOpts').querySelectorAll('.q-opt');
+    all.forEach((el, k) => el.classList.toggle('picked', k === dispIdx));
+
+    clearTimeout(pickTimer);
+    pickTimer = setTimeout(() => {
+      pickTimer = null;
       if (state.idx < QS.length - 1) {
         state.idx++;
         renderQ();
       } else {
+        isTransitioning = false;
         finish();
       }
-    }, 200);
+    }, 260);
   }
 
   /* ---------- 雷达图 ---------- */
@@ -163,12 +316,37 @@
     if (!pop) {
       pop = document.createElement('div');
       pop.className = 'dim-pop';
-      document.body.appendChild(pop);
+      // 必须挂在 #skin 内，否则 .skin-classical / .skin-modern / .skin-foreign 选择器无法匹配
+      $('skin').appendChild(pop);
     }
     pop.innerHTML = `<b>${title}</b>${text}`;
     pop.classList.add('show');
     clearTimeout(popTimer);
     popTimer = setTimeout(() => pop.classList.remove('show'), 4200);
+  }
+
+  /* ---------- 渲染画像 ---------- */
+  function applyPortrait(p) {
+    const img = $('resImg');
+    img.alt = p.name;
+    // 先把上一次的 onerror/onload 解掉，避免跳转时旧处理器误隐藏新图
+    img.onerror = null;
+    img.onload = null;
+
+    const DATA = window.PORTRAIT_DATA;
+    if (DATA && DATA[p.id]) {
+      img.src = DATA[p.id];
+      img.style.display = 'block';
+    } else if (!portraitsReady) {
+      // 画像脚本仍在后台加载，完成后回调补上
+      img.style.display = 'none';
+      loadPortraits();
+      return;
+    } else {
+      img.src = 'img/' + p.id + '.jpg';
+    }
+    img.onerror = function () { this.style.display = 'none'; };
+    img.onload = function () { this.style.display = 'block'; };
   }
 
   /* ---------- 结果 ---------- */
@@ -203,23 +381,7 @@
     const box = document.querySelector('.res-portrait');
     box.classList.remove('is-card');
     box.classList.add('is-photo');
-
-    const img = $('resImg');
-    img.alt = p.name;
-    // 先把上一次的 onerror/onload 解掉，避免跳转时旧处理器误隐藏新图
-    img.onerror = null;
-    img.onload = null;
-    // 所有画像（真古画 + 排版卡）都用内嵌 base64，彻底绕开 file:// 中文路径失败导致空框
-    const DATA = window.PORTRAIT_DATA || {};
-    if (DATA[p.id]) {
-      img.src = DATA[p.id];
-    } else {
-      img.src = 'img/' + p.id + '.jpg';
-    }
-    // 加载失败不再一刀切隐藏整个框（否则中文路径偶发失败就永久空白）；
-    // 只隐藏图片本身，框和后续文字照常显示
-    img.onerror = function () { this.style.display = 'none'; };
-    img.onload = function () { this.style.display = 'block'; };
+    applyPortrait(p);
 
     // 诗句：每位诗人都显示，保证一律有例子诗句。
     // 外国诗：上面原文、下面中文译文；中文诗：直接一句。
@@ -315,10 +477,9 @@
       card.onclick = function () {
         const picks = ANSWERS[target.id] || ANSWERS[target];
         if (!picks) return;
-        // 记录当前结果，供返回
-        state.visitStack.push(state.answers.slice());
+        state.visitStack.push({ answers: state.answers.slice(), screen: 'scr-result' });
         state.answers = picks.slice();
-        showVisitHint(target.name);
+        showVisitHint(target.name, '返回你的结果');
         finish();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
@@ -330,7 +491,7 @@
   }
 
   /* ---------- 跳转提示条 ---------- */
-  function showVisitHint(name) {
+  function showVisitHint(name, backLabel) {
     let bar = document.getElementById('visitBar');
     if (!bar) {
       bar = document.createElement('div');
@@ -339,7 +500,8 @@
       document.getElementById('scr-result').insertBefore(bar, document.querySelector('.result-wrap'));
       bar.addEventListener('click', backFromVisit);
     }
-    bar.innerHTML = `<span>正在看 ${name} · 点此返回你的结果</span>`;
+    const label = backLabel || '返回';
+    bar.innerHTML = `<span>正在看 ${name} · 点此${label}</span>`;
     bar.style.display = 'block';
   }
 
@@ -350,8 +512,14 @@
 
   function backFromVisit() {
     if (!state.visitStack.length) return;
-    state.answers = state.visitStack.pop();
+    const prev = state.visitStack.pop();
+    state.answers = prev.answers;
     if (!state.visitStack.length) hideVisitHint();
+    if (prev.screen === 'scr-intro') {
+      applySkin('classical');
+      show('scr-intro');
+      return;
+    }
     finish();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -361,15 +529,16 @@
     const grid = $('galleryGrid');
     if (!grid) return;
 
-    // 按三层分组，纯文字排版（不用图片，file:// 下中文路径加载不了）
+    // 按三层分组，动态统计数量，纯文字排版（避免首屏加载大图）
     const groups = [
-      { key: 'classical', label: '中国古典', sub: '12 位' },
-      { key: 'modern', label: '中国现当代', sub: '6 位' },
-      { key: 'foreign', label: '外国', sub: '12 位' }
+      { key: 'classical', label: '中国古典' },
+      { key: 'modern', label: '中国现当代' },
+      { key: 'foreign', label: '外国' }
     ];
 
     grid.innerHTML = groups.map(g => {
-      const items = POETS.filter(p => p.layer === g.key).map(p => `
+      const list = POETS.filter(p => p.layer === g.key);
+      const items = list.map(p => `
         <div class="gallery-item layer-${g.key}" data-id="${p.id}">
           <div class="gi-name">${p.name}</div>
           <div class="gi-verse">${p.verseCn || p.verse}</div>
@@ -377,7 +546,7 @@
         </div>`).join('');
       return `
         <div class="gallery-group">
-          <div class="gallery-group-head"><span>${g.label}</span><small>${g.sub}</small></div>
+          <div class="gallery-group-head"><span>${g.label}</span><small>${list.length} 位</small></div>
           <div class="gallery-group-grid">${items}</div>
         </div>`;
     }).join('');
@@ -387,22 +556,28 @@
         const id = item.dataset.id;
         const picks = (window.POET_ANSWERS || {})[id];
         if (!picks) return;
-        state.visitStack.push(state.answers.slice());
+        loadPortraits();
+        const fromIntro = state.galleryReturn === 'scr-intro';
+        state.visitStack.push({
+          answers: state.answers.slice(),
+          screen: fromIntro ? 'scr-intro' : 'scr-result'
+        });
         state.answers = picks.slice();
-        showVisitHint(POETS.find(x => x.id === id).name);
+        showVisitHint(POETS.find(x => x.id === id).name, fromIntro ? '返回封面' : '返回你的结果');
         finish();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
   }
 
-  function openGallery() {
+  function openGallery(fromScreen) {
+    state.galleryReturn = fromScreen || 'scr-result';
     buildGallery();
     show('scr-gallery');                        // 切到第四屏，自带淡入 + 回顶部
   }
 
   function closeGallery() {
-    show('scr-result');                        // 回到结果页
+    show(state.galleryReturn || 'scr-result');  // 回到打开图鉴前的页面
   }
 
   /* ---------- 时间刻度 ---------- */
@@ -433,34 +608,62 @@
   }
 
   /* ---------- 事件 ---------- */
-  $('btnStart').addEventListener('click', () => {
+  function startQuiz() {
+    clearTimeout(pickTimer);
+    pickTimer = null;
+    isTransitioning = false;
     state.idx = 0;
     state.answers.fill(null);
     state.visitStack = [];
+    buildSessionOrder();
     hideVisitHint();
     applySkin('classical');   // 答题统一用古风底，结果揭晓才换
     show('scr-quiz');
     renderQ();
-  });
+    loadPortraits();          // 答题过程中在后台静默加载画像
+  }
+
+  $('btnStart').addEventListener('click', startQuiz);
+
+  const btnIntroGallery = $('btnIntroGallery');
+  if (btnIntroGallery) {
+    btnIntroGallery.addEventListener('click', () => openGallery('scr-intro'));
+  }
+
+  const btnQuizHome = $('btnQuizHome');
+  if (btnQuizHome) {
+    btnQuizHome.addEventListener('click', () => {
+      clearTimeout(pickTimer);
+      pickTimer = null;
+      isTransitioning = false;
+      applySkin('classical');
+      show('scr-intro');
+    });
+  }
 
   $('btnBack').addEventListener('click', () => {
-    if (state.idx > 0) { state.idx--; renderQ(); }
-  });
-
-  $('btnAgain').addEventListener('click', () => {
-    state.idx = 0;
-    state.answers.fill(null);
-    state.visitStack = [];
-    hideVisitHint();
-    applySkin('classical');
-    show('scr-quiz');
+    if (state.idx <= 0) return;
+    clearTimeout(pickTimer);
+    pickTimer = null;
+    isTransitioning = false;
+    state.idx--;
     renderQ();
   });
 
+  $('btnAgain').addEventListener('click', startQuiz);
+
   $('btnSave').addEventListener('click', saveCard);
 
-  $('btnGallery').addEventListener('click', openGallery);
+  $('btnGallery').addEventListener('click', () => openGallery('scr-result'));
   $('btnGalleryClose').addEventListener('click', closeGallery);
+
+  // 初始化同步 body 背景与空闲预加载画像
+  applySkin('classical');
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(() => loadPortraits(), { timeout: 2500 });
+  } else {
+    setTimeout(() => loadPortraits(), 1800);
+  }
 
   /* ---------- 调试/验收接口 ---------- */
   // 直接注入答案并出结果，供自动化测试用
@@ -470,13 +673,16 @@
     finish();
   };
 
-  // 键盘 1-4 / A-D
+  // 键盘 1-4 / A-D，左方向键或退格键返回上一题
   document.addEventListener('keydown', e => {
     if (!$('scr-quiz').classList.contains('active')) return;
     const k = e.key.toLowerCase();
     const map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
     if (k in map) pick(map[k]);
-    if (e.key === 'ArrowLeft') $('btnBack').click();
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+      e.preventDefault();
+      $('btnBack').click();
+    }
   });
 
 })();

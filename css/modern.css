@@ -1,13 +1,18 @@
 /* ========== 皮肤二 · 现代国风 · 民国铅字 ========== */
 
-.skin-modern {
-  background:
-    linear-gradient(172deg, #f8f5ed, #efeade 46%, #e6e0d1);
+body.skin-modern {
+  background: linear-gradient(172deg, #f8f5ed, #efeade 46%, #e6e0d1);
+  background-attachment: fixed;
+  color: #2c2c2e;
+}
+
+#skin.skin-modern {
+  background: transparent;
   color: #2c2c2e;
 }
 
 /* 稿纸横格线 */
-.skin-modern::before {
+#skin.skin-modern::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -19,7 +24,7 @@
 }
 
 /* 顶部蓝黄条纹 */
-.skin-modern::after {
+#skin.skin-modern::after {
   content: '';
   position: fixed;
   top: 0;
@@ -30,7 +35,7 @@
   background: repeating-linear-gradient(90deg, #2f4a6d 0 16px, #c8b48a 16px 21px);
 }
 
-.skin-modern > * { position: relative; z-index: 1; }
+#skin.skin-modern > .screen { position: relative; z-index: 1; }
 
 /* 封面 */
 .skin-modern .intro-title {
@@ -78,6 +83,18 @@
 }
 
 /* 答题 */
+.skin-modern .quiz-head,
+.skin-modern .q-eyebrow,
+.skin-modern .quiz-key-hint {
+  font-family: "Courier New", monospace;
+}
+.skin-modern .prog-dot { background: #2f4a6d; }
+.skin-modern .quiz-card {
+  background: rgba(255,255,255,.52);
+  border: 1px solid rgba(47,74,109,.2);
+}
+.skin-modern .q-eyebrow,
+.skin-modern .q-orn { color: #2f4a6d; }
 .skin-modern .q-text {
   font-family: "Songti SC", "SimSun", "STSong", serif;
   color: #1f2c3d;
@@ -91,6 +108,14 @@
   color: #2c2c2e;
   font-family: "Songti SC", "SimSun", serif;
 }
+.skin-modern .opt-mark {
+  border: 1px solid rgba(47,74,109,.28);
+  color: #2f4a6d;
+}
+.skin-modern .opt-stamp {
+  border: 1px solid #2f4a6d;
+  color: #2f4a6d;
+}
 .skin-modern .q-opt:hover {
   background: #fff;
   border-left-color: #2f4a6d;
@@ -101,8 +126,18 @@
   border-left-color: #2f4a6d;
   border-color: rgba(47,74,109,.3);
 }
+.skin-modern .q-opt.picked .opt-mark {
+  background: #2f4a6d;
+  border-color: #2f4a6d;
+  color: #f8f5ed;
+  opacity: 1;
+}
 
-.skin-modern .prog-track i { background: #2f4a6d; }
+.skin-modern .prog-track,
+.skin-modern .dim-row .dt { background: rgba(47,74,109,.15); }
+.skin-modern .prog-track i,
+.skin-modern .dim-row .dt i { background: #2f4a6d; }
+.skin-modern .btn-intro-link { color: #2f4a6d; font-family: "Courier New", monospace; }
 
 /* 结果 */
 .skin-modern .res-name {

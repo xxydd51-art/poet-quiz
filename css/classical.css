@@ -1,15 +1,21 @@
 /* ========== 皮肤一 · 古国风 · 宣纸绢本 ========== */
 
-.skin-classical {
+body.skin-classical {
   background:
     radial-gradient(circle at 20% 12%, rgba(255,252,242,.96), transparent 58%),
     radial-gradient(circle at 82% 86%, rgba(242,232,210,.9), transparent 62%),
     linear-gradient(168deg, #f4ebd6, #eae0c8 44%, #dfd2b4);
+  background-attachment: fixed;
+  color: #382d20;
+}
+
+#skin.skin-classical {
+  background: transparent;
   color: #382d20;
 }
 
 /* 纸纹 */
-.skin-classical::before {
+#skin.skin-classical::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -20,7 +26,7 @@
     repeating-linear-gradient(90deg, rgba(120,95,60,.018) 0 1px, transparent 1px 4px);
 }
 
-.skin-classical > * { position: relative; z-index: 1; }
+#skin.skin-classical > .screen { position: relative; z-index: 1; }
 
 /* 封面 */
 .skin-classical .intro-title {
@@ -55,30 +61,98 @@
   font-family: "Songti SC", "SimSun", serif;
 }
 
-/* 答题 */
+/* 答题：宣纸题签 */
+.skin-classical .quiz-head {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+}
+.skin-classical .btn-quiz-home {
+  color: #6b5840;
+}
+.skin-classical .prog-dot {
+  background: #a8382c;
+  box-shadow: 0 0 0 3px rgba(244,235,214,.85);
+}
+.skin-classical .quiz-card {
+  background:
+    linear-gradient(170deg, rgba(255,253,246,.76), rgba(248,241,225,.56));
+  border: 1px solid rgba(120,95,60,.24);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.72) inset,
+    0 14px 36px rgba(95,72,38,.08);
+}
+.skin-classical .quiz-card::before,
+.skin-classical .quiz-card::after {
+  color: #8c3a2e;
+}
+.skin-classical .q-eyebrow {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+  color: #8c3a2e;
+}
+.skin-classical .q-orn {
+  color: #a8322a;
+}
+.skin-classical .q-divider {
+  background: linear-gradient(90deg, #8c3a2e 0%, rgba(120,95,60,.45) 35%, transparent 100%);
+  opacity: .34;
+}
 .skin-classical .q-text {
   font-family: "Songti SC", "SimSun", "STSong", serif;
   color: #2b2117;
 }
 
 .skin-classical .q-opt {
-  background: rgba(255,253,246,.55);
-  border: 1px solid rgba(120,95,60,.2);
+  background: rgba(255,253,246,.62);
+  border: 1px solid rgba(120,95,60,.19);
   border-radius: 2px;
   color: #382d20;
   font-family: "Songti SC", "SimSun", serif;
 }
+.skin-classical .opt-mark {
+  border: 1px solid rgba(120,95,60,.28);
+  border-radius: 2px;
+  color: #6b5840;
+  background: rgba(244,235,214,.42);
+}
+.skin-classical .opt-stamp {
+  border: 1px solid #a8382c;
+  border-radius: 1.5px;
+  color: #a8382c;
+  background: rgba(168,56,44,.06);
+  font-family: "Songti SC", "SimSun", serif;
+}
 .skin-classical .q-opt:hover {
-  background: rgba(255,253,246,.92);
-  border-color: rgba(140,42,32,.45);
-  box-shadow: 0 3px 14px rgba(120,95,60,.1);
+  background: rgba(255,253,246,.95);
+  border-color: rgba(140,42,32,.46);
+  box-shadow: 0 4px 16px rgba(120,95,60,.11);
+}
+.skin-classical .q-opt:hover .opt-mark {
+  border-color: #a8382c;
+  color: #a8382c;
+  background: rgba(168,56,44,.06);
+  opacity: .95;
 }
 .skin-classical .q-opt.picked {
-  background: rgba(168,56,44,.09);
+  background: rgba(168,56,44,.085);
   border-color: #a8382c;
+  box-shadow: 0 3px 14px rgba(140,42,32,.12);
+}
+.skin-classical .q-opt.picked .opt-mark {
+  background: #a8382c;
+  border-color: #a8382c;
+  color: #f7efdc;
+  opacity: 1;
+}
+.skin-classical .quiz-key-hint {
+  color: #6b5840;
+  font-family: "Songti SC", "SimSun", serif;
 }
 
-.skin-classical .prog-track i { background: #a8382c; }
+.skin-classical .prog-track,
+.skin-classical .dim-row .dt { background: rgba(120,95,60,.16); }
+.skin-classical .prog-track i,
+.skin-classical .dim-row .dt i { background: #a8382c; }
+.skin-classical .btn-intro-link { color: #6b5840; font-family: "Songti SC", "SimSun", serif; }
 
 /* 结果：名字用篆意宋体 */
 .skin-classical .res-name {

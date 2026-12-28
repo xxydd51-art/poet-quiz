@@ -1,15 +1,21 @@
 /* ========== 皮肤三 · 外国 · 铜版木刻 ========== */
 
-.skin-foreign {
+body.skin-foreign {
   background:
     radial-gradient(ellipse 90% 55% at 50% -8%, rgba(198,164,106,.13), transparent 62%),
     radial-gradient(ellipse 70% 45% at 12% 92%, rgba(198,164,106,.06), transparent 60%),
     linear-gradient(168deg, #241d16, #191410 48%, #221a13);
+  background-attachment: fixed;
+  color: #e6d9c2;
+}
+
+#skin.skin-foreign {
+  background: transparent;
   color: #e6d9c2;
 }
 
 /* 铜版细纹 */
-.skin-foreign::before {
+#skin.skin-foreign::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -20,7 +26,7 @@
     repeating-linear-gradient(-45deg, rgba(198,164,106,.014) 0 1px, transparent 1px 7px);
 }
 
-.skin-foreign > * { position: relative; z-index: 1; }
+#skin.skin-foreign > .screen { position: relative; z-index: 1; }
 
 /* 封面 */
 .skin-foreign .intro-title {
@@ -76,6 +82,18 @@
 }
 
 /* 答题 */
+.skin-foreign .quiz-head,
+.skin-foreign .q-eyebrow,
+.skin-foreign .quiz-key-hint {
+  font-family: Georgia, serif;
+}
+.skin-foreign .prog-dot { background: #c6a46a; }
+.skin-foreign .quiz-card {
+  background: rgba(255,255,255,.026);
+  border: 1px solid rgba(198,164,106,.24);
+}
+.skin-foreign .q-eyebrow,
+.skin-foreign .q-orn { color: #c6a46a; }
 .skin-foreign .q-text {
   font-family: Georgia, "Songti SC", serif;
   color: #f0e4cd;
@@ -90,6 +108,14 @@
   color: #ddcfb6;
   font-family: Georgia, "Songti SC", serif;
 }
+.skin-foreign .opt-mark {
+  border: 1px solid rgba(198,164,106,.34);
+  color: #c6a46a;
+}
+.skin-foreign .opt-stamp {
+  border: 1px solid #c6a46a;
+  color: #c6a46a;
+}
 .skin-foreign .q-opt:hover {
   background: rgba(198,164,106,.09);
   border-color: rgba(198,164,106,.6);
@@ -98,8 +124,18 @@
   background: rgba(198,164,106,.16);
   border-color: #c6a46a;
 }
+.skin-foreign .q-opt.picked .opt-mark {
+  background: #c6a46a;
+  border-color: #c6a46a;
+  color: #1c1611;
+  opacity: 1;
+}
 
-.skin-foreign .prog-track i { background: #c6a46a; }
+.skin-foreign .prog-track,
+.skin-foreign .dim-row .dt { background: rgba(198,164,106,.18); }
+.skin-foreign .prog-track i,
+.skin-foreign .dim-row .dt i { background: #c6a46a; }
+.skin-foreign .btn-intro-link { color: #a08a63; font-family: Georgia, serif; }
 
 /* 结果 */
 .skin-foreign .res-name {

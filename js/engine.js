@@ -64,13 +64,23 @@
   function toPercentile(score, arr) {
     if (!arr || !arr.length) return 50;
 
-    // 用中位排名（mid-rank）：等于该分数的样本算半个
-    // 避免全选极值选项时贴到 0 或 100
-    let less = 0, equal = 0;
-    for (let i = 0; i < arr.length; i++) {
-      if (arr[i] < score) less++;
-      else if (arr[i] === score) equal++;
+    // 二分查找中位排名（mid-rank）：等于该分数的样本算半个
+    // 相比线性扫描，buildCDF() 可从 ~38 亿次迭代降至 ~150 万次
+    let lo = 0, hi = arr.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (arr[mid] < score) lo = mid + 1;
+      else hi = mid;
     }
+    const less = lo;
+
+    hi = arr.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (arr[mid] <= score) lo = mid + 1;
+      else hi = mid;
+    }
+    const equal = lo - less;
     const raw = (less + equal * 0.5) / arr.length * 100;
 
     // 压缩到 6-94，留出余量：
